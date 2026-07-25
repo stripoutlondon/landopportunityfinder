@@ -19,6 +19,11 @@ Release 0.8 also provides:
 - Verified evidence gates on every Atlas case file
 - Candidate status reserved for sites with evidenced title, live planning position, access and initial constraints
 
+The commercial MVP also includes a priced 30-day founding-pilot offer at
+`/pilot`, a qualification form and a private, server-only pilot-request
+pipeline. Apply `supabase/migrations/005_commercial_pilot_requests.sql` to an
+existing Atlas database before accepting applications.
+
 Release 0.7 also provides:
 
 - Independent verification scoring across commercial potential, deliverability, acquisition clarity and evidence quality

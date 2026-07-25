@@ -8,3 +8,6 @@ npm-debug.log*
 .DS_Store
 work/
 data/licensed/
+.env*
+.vercel/
+supabase/.temp/
