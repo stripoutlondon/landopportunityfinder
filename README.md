@@ -201,3 +201,10 @@ address-matching contract for Property Identity portfolio onboarding. It
 requires `PROPERTY_IDENTITY_API_KEY` as a bearer token and returns only
 property-level opportunity references, match confidence and coverage metadata.
 It does not expose private Property Identity workspace information.
+
+The protected `GET /api/property-identity/opportunities` endpoint provides the
+separate Atlas Opportunities discovery feed. It returns minimised land and
+property prospect projections for authorised Atlas users, supports `q`,
+`decision`, `planning`, `ownership` and `limit` filters, and deliberately omits
+proprietor identities, company numbers, title numbers and internal evidence.
+Owned, acquired, archived and rejected records are excluded.
