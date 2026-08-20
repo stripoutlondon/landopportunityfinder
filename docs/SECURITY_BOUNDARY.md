@@ -44,6 +44,9 @@ The handoff additionally requires `PROPERTY_IDENTITY_AUTH_BASE_URL`,
 `ATLAS_OPPORTUNITIES_AUTH_CLIENT_SECRET`,
 `ATLAS_OPPORTUNITIES_AUTH_CALLBACK_URL` and
 `ATLAS_OPPORTUNITIES_RATE_LIMIT_PEPPER`.
+When the Property Identity preview is protected by Vercel, set the optional
+server-only `PROPERTY_IDENTITY_VERCEL_PROTECTION_BYPASS` to that project's
+automation-bypass secret. It is sent only on the server-to-server token exchange.
 
 ## Synthetic preview
 

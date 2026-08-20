@@ -60,6 +60,12 @@ export async function GET(request: Request) {
           authorization: `Bearer ${config.clientSecret}`,
           "content-type": "application/json",
           "x-correlation-id": correlationId,
+          ...(process.env.PROPERTY_IDENTITY_VERCEL_PROTECTION_BYPASS?.trim()
+            ? {
+                "x-vercel-protection-bypass":
+                  process.env.PROPERTY_IDENTITY_VERCEL_PROTECTION_BYPASS.trim(),
+              }
+            : {}),
         },
         body: JSON.stringify({
           grant_type: "authorization_code",
