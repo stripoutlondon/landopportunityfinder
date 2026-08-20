@@ -39,6 +39,7 @@ test("crawler and cache controls cover all restricted surfaces", () => {
   assert.match(config, /noindex, nofollow, noarchive, nosnippet/);
   assert.match(robots, /\/opportunities\//);
   assert.match(robots, /\/verification/);
+  assert.match(robots, /\/auth\//);
   assert.doesNotMatch(robots, /synthetic-security-case/);
 });
 

@@ -101,8 +101,17 @@ Set these variables in Vercel:
 - `ATLAS_OPPORTUNITIES_AUTH_AUDIENCE`
 - `ATLAS_OPPORTUNITIES_AUTH_JWKS` (public RS256 JWKS JSON)
 - `ATLAS_OPPORTUNITIES_WORKSPACE_ID` (explicit workspace owning the current dataset)
+- `PROPERTY_IDENTITY_AUTH_BASE_URL` (HTTPS Property Identity origin)
+- `ATLAS_OPPORTUNITIES_AUTH_CLIENT_ID`
+- `ATLAS_OPPORTUNITIES_AUTH_CLIENT_SECRET` (server-only, at least 32 characters)
+- `ATLAS_OPPORTUNITIES_AUTH_CALLBACK_URL` (exact LOF callback URL)
+- `ATLAS_OPPORTUNITIES_RATE_LIMIT_PEPPER` (server-only, at least 32 characters)
 
 The service-role and ingestion keys are server-only. Never expose them in browser code, GitHub, screenshots, logs or chat.
+
+The browser handoff uses a 60-second, single-use S256 authorization code. The
+code is redeemed server-to-server and the resulting audience-specific access
+token is held only in a host-only, HTTP-only cookie for at most five minutes.
 
 ## Companies House enrichment
 

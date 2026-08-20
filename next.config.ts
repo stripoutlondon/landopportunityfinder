@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/opportunities/:path*", headers: privateHeaders },
       { source: "/verification", headers: privateHeaders },
+      { source: "/auth/:path*", headers: privateHeaders },
       { source: "/api/:path*", headers: privateHeaders },
     ];
   },

@@ -1,4 +1,5 @@
 import { createPublicKey, verify, type JsonWebKey } from "node:crypto";
+import { checkRequestLimit, logSecurity, requestCorrelationId } from "@/lib/security/request-guard";
 
 export const OPPORTUNITY_ACCESS_COOKIE = "atlas_opportunities_access";
 
@@ -17,8 +18,8 @@ export type AccessDecision =
   | { ok: true; principal: OpportunityPrincipal; workspaceId: string }
   | {
       ok: false;
-      status: 401 | 404 | 503;
-      reason: "missing" | "invalid" | "forbidden" | "not_configured";
+      status: 401 | 404 | 429 | 503;
+      reason: "missing" | "invalid" | "forbidden" | "rate_limited" | "not_configured";
     };
 
 type AccessConfig = {
@@ -33,6 +34,16 @@ export function authorizeOpportunityRequest(
   request: Request,
   allowedRoles: readonly AccessRole[] = specialistRoles,
 ): AccessDecision {
+  const correlationId = requestCorrelationId(request.headers);
+  if (!checkRequestLimit(request.headers, "protected-opportunity", { limit: 120 })) {
+    logSecurity({
+      event: "opportunity_access",
+      outcome: "denied",
+      correlationId,
+      reason: "rate_limited",
+    });
+    return { ok: false, status: 429, reason: "rate_limited" };
+  }
   const authorization = request.headers.get("authorization");
   const bearer = authorization?.startsWith("Bearer ")
     ? authorization.slice(7).trim()
@@ -92,6 +103,10 @@ export function verifyOpportunityAccessToken(
       !payload.sub ||
       typeof payload.exp !== "number" ||
       payload.exp <= now ||
+      typeof payload.iat !== "number" ||
+      payload.iat > now + 30 ||
+      payload.exp <= payload.iat ||
+      payload.exp - payload.iat > 300 ||
       (typeof payload.nbf === "number" && payload.nbf > now + 30)
     ) {
       return { ok: false, status: 401, reason: "invalid" };
@@ -102,6 +117,14 @@ export function verifyOpportunityAccessToken(
       (role): role is AccessRole => specialistRoles.includes(role as AccessRole),
     );
     if (
+      workspaceIds.length !== 1 ||
+      roles.length !== 1 ||
+      typeof payload.jti !== "string" ||
+      !uuid(payload.jti) ||
+      typeof payload.session_id !== "string" ||
+      !uuid(payload.session_id) ||
+      !Number.isSafeInteger(payload.entitlement_version) ||
+      Number(payload.entitlement_version) < 1 ||
       !workspaceIds.includes(config.workspaceId) ||
       !roles.some((role) => allowedRoles.includes(role))
     ) {
@@ -115,6 +138,10 @@ export function verifyOpportunityAccessToken(
   } catch {
     return { ok: false, status: 401, reason: "invalid" };
   }
+}
+
+function uuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function readAccessConfig(): AccessConfig | null {

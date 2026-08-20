@@ -16,7 +16,7 @@ resource. Restricted pages and APIs are private/no-store and carry crawler exclu
 headers. The service-role client is created only after the application authorization
 decision; it is never evidence of user access.
 
-## Temporary provider-neutral entitlement boundary
+## Permanent brokered entitlement boundary
 
 The application verifies an upstream RS256 identity token from either the
 `Authorization: Bearer` header or the `atlas_opportunities_access` cookie. It does
@@ -29,8 +29,21 @@ mandatory; a missing or malformed value fails closed:
 - `ATLAS_OPPORTUNITIES_WORKSPACE_ID`
 
 Required immutable token claims are `sub`, `iss`, `aud`, `exp`, `workspace_ids[]`
-and `roles[]`. The permanent identity issuer, account lifecycle and multi-workspace
-data model remain an owner deployment gate.
+and `roles[]`, plus `iat`, `jti`, `session_id` and `entitlement_version`. Tokens
+are limited to five minutes, exactly one workspace and exactly one role.
+
+Property Identity owns the durable organisation entitlement and Supabase session.
+LOF starts an S256 authorization-code handoff, validates state in an HTTP-only
+host cookie and redeems the 60-second code server-to-server. Property Identity
+stores only the code hash, consumes it once, and rechecks the active membership,
+entitlement version and Supabase session before signing. LOF never receives a
+Supabase refresh token and never creates an account or tenant.
+
+The handoff additionally requires `PROPERTY_IDENTITY_AUTH_BASE_URL`,
+`ATLAS_OPPORTUNITIES_AUTH_CLIENT_ID`,
+`ATLAS_OPPORTUNITIES_AUTH_CLIENT_SECRET`,
+`ATLAS_OPPORTUNITIES_AUTH_CALLBACK_URL` and
+`ATLAS_OPPORTUNITIES_RATE_LIMIT_PEPPER`.
 
 ## Synthetic preview
 
