@@ -42,6 +42,8 @@ export type PropertyIdentityOpportunityProjection = {
   acquisitionStage: "lead" | "investigating" | "verified" | "contact" | "offer";
   acquisitionReadiness: number;
   createdAt: string;
+  sourceRevision: string;
+  sourceUpdatedAt: string;
 };
 
 const excludedStatuses = new Set([
@@ -136,5 +138,7 @@ function projectOpportunity(
     acquisitionStage: acquisition.pipelineStage,
     acquisitionReadiness: acquisition.readiness,
     createdAt: opportunity.created_at,
+    sourceRevision: `opportunity:${opportunity.id}:${opportunity.created_at}`,
+    sourceUpdatedAt: opportunity.created_at,
   };
 }

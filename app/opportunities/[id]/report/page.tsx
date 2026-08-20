@@ -1,46 +1,26 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PrintReportButton from "@/components/PrintReportButton";
 import { assessAcquisitionRoute } from "@/lib/atlas/acquisition-route";
 import { deriveOpportunityIntelligence } from "@/lib/atlas/opportunity-intelligence";
 import { assessOpportunityVerification } from "@/lib/atlas/verification";
-import { getSupabaseAdmin } from "@/lib/supabase";
-import type { Opportunity } from "@/lib/types";
+import { authorizeOpportunityPage } from "@/lib/auth/page-access";
+import { loadSpecialistCase } from "@/lib/atlas/specialist-data";
 
 export const dynamic = "force-dynamic";
-
-type Evidence = {
-  id: string;
-  title: string;
-  summary: string | null;
-  evidence_type: string;
-  confidence: number;
-  source_url: string | null;
-  observed_at: string | null;
-  created_at: string;
-};
-
-type VerificationTask = {
-  id: string;
-  title: string;
-  instructions: string | null;
-  status: string;
-  priority: string;
+export const metadata: Metadata = {
+  title: "Opportunity committee report",
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default async function InvestmentCommitteeReport({ params }: { params: Promise<{ id: string }> }) {
+  const access = await authorizeOpportunityPage();
+  if (!access.ok) notFound();
   const { id } = await params;
-  const supabase = getSupabaseAdmin();
-  if (!supabase) notFound();
-  const [opportunityResult, evidenceResult, tasksResult] = await Promise.all([
-    supabase.from("opportunities").select("*").eq("id", id).single(),
-    supabase.from("evidence_items").select("id,title,summary,evidence_type,confidence,source_url,observed_at,created_at").eq("opportunity_id", id).order("created_at", { ascending: false }),
-    supabase.from("verification_tasks").select("id,title,instructions,status,priority").eq("opportunity_id", id).order("created_at", { ascending: true }),
-  ]);
-  const opportunity = opportunityResult.data as Opportunity | null;
-  if (!opportunity) notFound();
-  const evidence = (evidenceResult.data as Evidence[] | null) ?? [];
-  const tasks = (tasksResult.data as VerificationTask[] | null) ?? [];
+  const specialistCase = await loadSpecialistCase(id);
+  if (!specialistCase) notFound();
+  const { opportunity, evidence, tasks } = specialistCase;
   const intelligence = deriveOpportunityIntelligence(opportunity);
   const verification = assessOpportunityVerification(opportunity, intelligence);
   const acquisition = assessAcquisitionRoute(opportunity, intelligence, verification);

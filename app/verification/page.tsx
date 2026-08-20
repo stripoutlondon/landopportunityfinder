@@ -1,34 +1,28 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { assessAcquisitionRoute } from "@/lib/atlas/acquisition-route";
 import { deriveOpportunityIntelligence } from "@/lib/atlas/opportunity-intelligence";
 import { assessOpportunityVerification } from "@/lib/atlas/verification";
-import { getSupabaseAdmin } from "@/lib/supabase";
 import type { Opportunity } from "@/lib/types";
+import { operatorRoles } from "@/lib/auth/opportunity-access";
+import { authorizeOpportunityPage } from "@/lib/auth/page-access";
+import { loadVerificationQueueData } from "@/lib/atlas/specialist-data";
 
 export const dynamic = "force-dynamic";
-
-type Task = {
-  id: string;
-  opportunity_id: string;
-  title: string;
-  status: string;
-  priority: string;
+export const metadata: Metadata = {
+  title: "Verification queue",
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default async function VerificationQueue() {
-  const supabase = getSupabaseAdmin();
-  let opportunities: Opportunity[] = [];
-  let tasks: Task[] = [];
-  if (supabase) {
-    const [opportunityResult, taskResult] = await Promise.all([
-      supabase.from("opportunities").select("*").order("opportunity_score", { ascending: false }).limit(500),
-      supabase.from("verification_tasks").select("id,opportunity_id,title,status,priority").neq("status", "completed"),
-    ]);
-    opportunities = (opportunityResult.data as Opportunity[] | null) ?? [];
-    tasks = (taskResult.data as Task[] | null) ?? [];
+  const access = await authorizeOpportunityPage(operatorRoles);
+  if (!access.ok) notFound();
+  const { opportunities, tasks } = await loadVerificationQueueData();
+  const taskMap = new Map<string, typeof tasks>();
+  for (const task of tasks) {
+    if (task.opportunity_id) taskMap.set(task.opportunity_id, [...(taskMap.get(task.opportunity_id) ?? []), task]);
   }
-  const taskMap = new Map<string, Task[]>();
-  for (const task of tasks) taskMap.set(task.opportunity_id, [...(taskMap.get(task.opportunity_id) ?? []), task]);
   const rows = opportunities.map((opportunity) => {
     const intelligence = deriveOpportunityIntelligence(opportunity);
     const verification = assessOpportunityVerification(opportunity, intelligence);

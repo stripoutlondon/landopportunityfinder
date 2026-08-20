@@ -1,5 +1,21 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = { reactStrictMode: true };
+const privateHeaders = [
+  { key: "Cache-Control", value: "private, no-store, max-age=0" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  async headers() {
+    return [
+      { source: "/opportunities/:path*", headers: privateHeaders },
+      { source: "/verification", headers: privateHeaders },
+      { source: "/auth/:path*", headers: privateHeaders },
+      { source: "/api/:path*", headers: privateHeaders },
+    ];
+  },
+};
 
 export default nextConfig;
