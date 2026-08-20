@@ -1,0 +1,81 @@
+{
+  "matched": {
+    "schemaVersion": "property-match.v1",
+    "available": true,
+    "checkedAt": "2026-08-20T12:05:00.000Z",
+    "matches": [
+      {
+        "opportunityId": "synthetic-security-case-001",
+        "displayAddress": "1 Synthetic Test Yard, Borehamwood, WD6 0ZZ",
+        "confidence": 99,
+        "safeSignalCodes": ["address_similarity", "postcode_exact", "supporting_evidence_present"],
+        "evidenceGapCodes": [],
+        "sourceRevision": "opportunity:synthetic-security-case-001:2026-08-20T12:00:00.000Z",
+        "sourceUpdatedAt": "2026-08-20T12:00:00.000Z"
+      }
+    ],
+    "coverage": { "identity": "available", "ownership": "partial", "planning": "partial" }
+  },
+  "ambiguous": {
+    "schemaVersion": "property-match.v1",
+    "available": true,
+    "checkedAt": "2026-08-20T12:05:00.000Z",
+    "matches": [
+      {
+        "opportunityId": "synthetic-security-case-001",
+        "displayAddress": "1 Synthetic Test Yard, Borehamwood, WD6 0ZZ",
+        "confidence": 82,
+        "safeSignalCodes": ["address_similarity", "postcode_exact"],
+        "evidenceGapCodes": ["supporting_evidence_not_available"],
+        "sourceRevision": "opportunity:synthetic-security-case-001:2026-08-20T12:00:00.000Z",
+        "sourceUpdatedAt": "2026-08-20T12:00:00.000Z"
+      },
+      {
+        "opportunityId": "synthetic-security-case-002",
+        "displayAddress": "1A Synthetic Test Yard, Borehamwood, WD6 0ZZ",
+        "confidence": 77,
+        "safeSignalCodes": ["address_similarity", "postcode_exact"],
+        "evidenceGapCodes": ["supporting_evidence_not_available"],
+        "sourceRevision": "opportunity:synthetic-security-case-002:2026-08-19T12:00:00.000Z",
+        "sourceUpdatedAt": "2026-08-19T12:00:00.000Z"
+      }
+    ],
+    "coverage": { "identity": "available", "ownership": "partial", "planning": "partial" }
+  },
+  "noMatch": {
+    "schemaVersion": "property-match.v1",
+    "available": true,
+    "checkedAt": "2026-08-20T12:05:00.000Z",
+    "matches": [],
+    "coverage": { "identity": "available", "ownership": "partial", "planning": "partial" }
+  },
+  "unavailable": {
+    "schemaVersion": "property-match.v1",
+    "available": false,
+    "checkedAt": "2026-08-20T12:05:00.000Z",
+    "matches": [],
+    "coverage": { "identity": "unavailable", "ownership": "unavailable", "planning": "unavailable" },
+    "message": "LOF could not be reached during this import."
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": { "error": "Invalid adapter credentials" }
+  },
+  "stale": {
+    "schemaVersion": "property-match.v1",
+    "available": true,
+    "checkedAt": "2026-08-20T12:05:00.000Z",
+    "matches": [
+      {
+        "opportunityId": "synthetic-security-case-stale",
+        "displayAddress": "2 Synthetic Archive Road, Borehamwood, WD6 0ZZ",
+        "confidence": 74,
+        "safeSignalCodes": ["address_similarity", "postcode_exact"],
+        "evidenceGapCodes": ["source_refresh_required"],
+        "sourceRevision": "opportunity:synthetic-security-case-stale:2025-08-20T12:00:00.000Z",
+        "sourceUpdatedAt": "2025-08-20T12:00:00.000Z"
+      }
+    ],
+    "coverage": { "identity": "available", "ownership": "partial", "planning": "partial" }
+  }
+}

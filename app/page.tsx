@@ -1,27 +1,44 @@
-import OpportunityExplorer from "@/components/OpportunityExplorer";
-import { assessOpportunityVerification } from "@/lib/atlas/verification";
-import { demoOpportunities } from "@/lib/demo";
-import { getSupabaseAdmin } from "@/lib/supabase";
-import type { Opportunity } from "@/lib/types";
+import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+import { publicOpportunityDiscovery } from "@/lib/contracts/public-discovery";
 
-export default async function Home() {
-  const supabase = getSupabaseAdmin();
-  let items: Opportunity[] = [];
-  let isDemo = !supabase;
-  let lastRefresh: string | null = null;
-  if (supabase) {
-    const [opportunitiesResult, sourceResult] = await Promise.all([
-      supabase.from("opportunities").select("*").order("opportunity_score", { ascending: false }).limit(500),
-      supabase.from("data_sources").select("last_success_at").not("last_success_at", "is", null).order("last_success_at", { ascending: false }).limit(1).maybeSingle(),
-    ]);
-    items = (opportunitiesResult.data as Opportunity[] | null) ?? [];
-    lastRefresh = sourceResult.data?.last_success_at ?? null;
-  } else {
-    items = demoOpportunities;
-  }
-  const mapped = items.filter((item) => item.latitude !== null && item.longitude !== null).length;
-  const shortlist = items.filter((item) => assessOpportunityVerification(item).shortlistEligible).length;
-  return <main className="shell"><div className="topbar"><div className="brand">Land Opportunity Finder</div><div className="toolbar"><a className="tiny" href="/verification">Acquisition queue</a><a className="tiny" href="/sources">Source registry</a><span className="badge">Hertsmere {isDemo ? "demonstration" : "intelligence"}</span></div></div><section className="hero"><div className="panel"><h1>Find land and property opportunities others miss.</h1><p className="lead">Explore Hertsmere by location, development capacity, planning position and ownership route—then open the evidence behind every lead.</p>{lastRefresh && <p className="tiny">Official data last synchronised {new Date(lastRefresh).toLocaleString("en-GB")}</p>}</div><div className="panel metrics"><div className="metric"><strong>{items.length}</strong><span>current leads</span></div><div className="metric"><strong>{mapped}</strong><span>sites mapped</span></div><div className="metric"><strong>{shortlist}</strong><span>investigate now</span></div></div></section>{supabase && items.length === 0 ? <div className="panel empty"><h2>Atlas is ready for its first Hertsmere sync</h2><p>The database is connected, but no real opportunities have been imported yet.</p></div> : <OpportunityExplorer items={items} />}</main>;
+export default function Home() {
+  return (
+    <main className="shell">
+      <div className="topbar">
+        <div className="brand">Land Opportunity Finder</div>
+        <div className="toolbar">
+          <Link className="tiny" href="/sources">Public source registry</Link>
+          <span className="badge">{publicOpportunityDiscovery.territory}</span>
+        </div>
+      </div>
+      <section className="hero">
+        <div className="panel">
+          <h1>Find land and property opportunities others miss.</h1>
+          <p className="lead">
+            Evidence-led opportunity discovery for professional property and land
+            teams. Case files, rankings, ownership research and acquisition
+            workflows are available only inside an authorised workspace.
+          </p>
+        </div>
+        <div className="panel">
+          <span className="eyebrow">Public discovery contract</span>
+          <h2>Deliberately limited by design</h2>
+          <p>
+            Public material is limited to broad territory, planning classification,
+            source category and update context. No live case identifiers or
+            specialist evidence are published here.
+          </p>
+          <p className="tiny">Contract {publicOpportunityDiscovery.schemaVersion}</p>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Professional workspace access</h2>
+        <p>
+          Signed-in workspace members can review opportunity intelligence within
+          their authorised tenant. Operator functions require a separate role.
+        </p>
+      </section>
+    </main>
+  );
 }

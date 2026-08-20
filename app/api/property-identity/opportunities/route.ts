@@ -5,8 +5,7 @@ import {
   type PropertyIdentityOpportunityFilters,
 } from "@/lib/atlas/property-identity-opportunities";
 import { authorizePropertyIdentity } from "@/lib/atlas/property-identity-match";
-import { getSupabaseAdmin } from "@/lib/supabase";
-import type { Opportunity } from "@/lib/types";
+import { loadAllOpportunities } from "@/lib/atlas/specialist-data";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +33,16 @@ export async function GET(request: Request) {
     );
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  let loaded: Awaited<ReturnType<typeof loadAllOpportunities>>;
+  try {
+    loaded = await loadAllOpportunities();
+  } catch {
+    return NextResponse.json(
+      { error: "LOF opportunity query failed" },
+      { status: 503 },
+    );
+  }
+  if (!loaded.configured) {
     return NextResponse.json(
       { error: "LOF opportunity data is not configured" },
       { status: 503 },
@@ -51,23 +58,12 @@ export async function GET(request: Request) {
     limit: numberFilter(url.searchParams.get("limit")),
   };
 
-  const { data, error } = await supabase
-    .from("opportunities")
-    .select("*")
-    .order("opportunity_score", { ascending: false })
-    .limit(500);
-  if (error) {
-    return NextResponse.json(
-      { error: "LOF opportunity query failed" },
-      { status: 503 },
-    );
-  }
-
   const opportunities = buildPropertyIdentityOpportunityFeed(
-    (data as Opportunity[] | null) ?? [],
+    loaded.opportunities,
     filters,
   );
   return NextResponse.json({
+    schemaVersion: "atlas-opportunity-summary.v1",
     available: true,
     checkedAt: new Date().toISOString(),
     territory: "Hertsmere",
@@ -86,7 +82,7 @@ export async function GET(request: Request) {
       ).length,
     },
     opportunities,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 function enumFilter<T extends string>(

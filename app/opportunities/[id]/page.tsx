@@ -1,40 +1,27 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { demoOpportunities } from "@/lib/demo";
-import { getSupabaseAdmin } from "@/lib/supabase";
-import type { Opportunity } from "@/lib/types";
+import { loadSpecialistCase } from "@/lib/atlas/specialist-data";
 import { deriveOpportunityIntelligence } from "@/lib/atlas/opportunity-intelligence";
 import { constraintLabel } from "@/lib/atlas/enrichment/constraints";
 import { assessOpportunityVerification } from "@/lib/atlas/verification";
 import { assessAcquisitionRoute } from "@/lib/atlas/acquisition-route";
+import { authorizeOpportunityPage } from "@/lib/auth/page-access";
 
 export const dynamic = "force-dynamic";
-
-type Evidence = { id: string; title: string; summary: string | null; evidence_type: string; confidence: number; source_url: string | null; observed_at: string | null; created_at: string };
-type VerificationTask = { id: string; title: string; instructions: string | null; status: string; priority: string };
+export const metadata: Metadata = {
+  title: "Opportunity case",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 export default async function OpportunityPage({ params }: { params: Promise<{ id: string }> }) {
+  const access = await authorizeOpportunityPage();
+  if (!access.ok) notFound();
   const { id } = await params;
-  const supabase = getSupabaseAdmin();
-  let item: Opportunity | undefined;
-  let evidence: Evidence[] = [];
-  let tasks: VerificationTask[] = [];
-  let isDemo = false;
-
-  if (supabase) {
-    const [opportunityResult, evidenceResult, taskResult] = await Promise.all([
-      supabase.from("opportunities").select("*").eq("id", id).single(),
-      supabase.from("evidence_items").select("id,title,summary,evidence_type,confidence,source_url,observed_at,created_at").eq("opportunity_id", id).order("created_at", { ascending: false }),
-      supabase.from("verification_tasks").select("id,title,instructions,status,priority").eq("opportunity_id", id).order("created_at", { ascending: true }),
-    ]);
-    item = (opportunityResult.data as Opportunity | null) ?? undefined;
-    evidence = (evidenceResult.data as Evidence[] | null) ?? [];
-    tasks = (taskResult.data as VerificationTask[] | null) ?? [];
-  } else {
-    item = demoOpportunities.find((opportunity) => opportunity.id === id);
-    isDemo = Boolean(item);
-  }
-  if (!item) notFound();
+  const specialistCase = await loadSpecialistCase(id);
+  if (!specialistCase) notFound();
+  const { opportunity: item, evidence, tasks } = specialistCase;
+  const isDemo = specialistCase.synthetic;
   const intelligence = deriveOpportunityIntelligence(item);
   const assessment = assessOpportunityVerification(item, intelligence);
   const acquisition = assessAcquisitionRoute(item, intelligence, assessment);

@@ -96,6 +96,11 @@ Set these variables in Vercel:
 - `ATLAS_INGESTION_SECRET`
 - `COMPANIES_HOUSE_API_KEY` (required only for protected corporate enrichment)
 - `HMLR_DATA_API_KEY` (server-only access to licensed HMLR dataset metadata and download links)
+- `PROPERTY_IDENTITY_API_KEY` (server-only key for the minimized integration adapters)
+- `ATLAS_OPPORTUNITIES_AUTH_ISSUER`
+- `ATLAS_OPPORTUNITIES_AUTH_AUDIENCE`
+- `ATLAS_OPPORTUNITIES_AUTH_JWKS` (public RS256 JWKS JSON)
+- `ATLAS_OPPORTUNITIES_WORKSPACE_ID` (explicit workspace owning the current dataset)
 
 The service-role and ingestion keys are server-only. Never expose them in browser code, GitHub, screenshots, logs or chat.
 
@@ -196,11 +201,16 @@ Rows without a traceable source reference or address are rejected and counted. R
 Atlas surfaces leads and evidence. It must not label land ownerless or imply a right to enter or occupy it. Unregistered land is not necessarily unowned, and apparent map gaps require formal verification.
 # Property Identity adapter
 
-The server-only `GET /api/property-identity/match` endpoint exposes a narrow
+The server-only `GET /api/v1/property-matches` endpoint exposes a versioned, narrow
 address-matching contract for Property Identity portfolio onboarding. It
 requires `PROPERTY_IDENTITY_API_KEY` as a bearer token and returns only
-property-level opportunity references, match confidence and coverage metadata.
+property-level opportunity references, safe display address, match confidence,
+safe signal/evidence-gap codes and source freshness metadata.
 It does not expose private Property Identity workspace information.
+
+`GET /api/property-identity/match` is a temporary compatibility URL returning the
+same minimized `property-match.v1` body. See `docs/SECURITY_BOUNDARY.md` for its
+removal gate and the specialist workspace authorization contract.
 
 The protected `GET /api/property-identity/opportunities` endpoint provides the
 separate Atlas Opportunities discovery feed. It returns minimised land and
