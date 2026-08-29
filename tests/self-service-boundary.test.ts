@@ -37,10 +37,12 @@ test("self-service identities cannot enter Atlas-controlled routes", () => {
 
 test("legal, support and publication controls are explicit", () => {
   const homepage = source("app/page.tsx");
+  const footer = source("components/public-site/PublicFooter.tsx");
   const workspace = source("components/SelfServiceWorkspace.tsx");
-  assert.match(homepage, /href="\/privacy"/);
-  assert.match(homepage, /href="\/terms"/);
-  assert.match(homepage, /href="\/contact"/);
+  assert.match(homepage, /PublicFooter/);
+  assert.match(footer, /href="\/privacy"/);
+  assert.match(footer, /href="\/terms"/);
+  assert.match(footer, /href="\/contact"/);
   assert.match(workspace, /Nothing is made public automatically/);
   assert.match(workspace, /Withdraw public access/);
   assert.match(workspace, /Contact us to request an upgrade/);

@@ -12,6 +12,15 @@ export const metadata: Metadata = {
   },
   description:
     "Evidence-led property and land opportunity review for authorised professionals.",
+  applicationName: "Land Opportunity Finder",
+  category: "Property research",
+  openGraph: {
+    type: "website",
+    siteName: "Land Opportunity Finder",
+    title: "Land Opportunity Finder",
+    description: "Evidence-led property and land opportunity review for authorised professionals.",
+    images: [{ url: "/images/lof-commercial-property-hero.webp", width: 1728, height: 948, alt: "Illustrative contemporary UK commercial property" }],
+  },
 };
 
 export const viewport: Viewport = {
