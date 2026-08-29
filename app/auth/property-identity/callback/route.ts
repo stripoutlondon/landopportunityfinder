@@ -83,7 +83,7 @@ export async function GET(request: Request) {
       return failure(request, returnTo, correlationId, "exchange_denied");
     }
     const token = tokenResponseSchema.safeParse(await tokenResponse.json());
-    if (!token.success || token.data.workspace_id !== config.workspaceId) {
+    if (!token.success || !workspaceMatches(config.workspaceId, token.data.workspace_id)) {
       return failure(request, returnTo, correlationId, "token_invalid");
     }
 
@@ -102,6 +102,12 @@ export async function GET(request: Request) {
   } catch {
     return failure(request, returnTo, correlationId, "exchange_unavailable");
   }
+}
+
+function workspaceMatches(configured: string, supplied: string) {
+  return configured === "self-service"
+    ? /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(supplied)
+    : supplied === configured;
 }
 function failure(
   request: Request,

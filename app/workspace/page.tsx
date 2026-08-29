@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 
 import OpportunityExplorer from "@/components/OpportunityExplorer";
 import WorkspaceAccessGate from "@/components/WorkspaceAccessGate";
+import SelfServiceWorkspace from "@/components/SelfServiceWorkspace";
 import { assessOpportunityVerification } from "@/lib/atlas/verification";
 import { loadAllOpportunities } from "@/lib/atlas/specialist-data";
 import { authorizeOpportunityPage } from "@/lib/auth/page-access";
+import { getSelfServiceOpportunity } from "@/lib/self-service/opportunities";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -13,9 +15,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-export default async function WorkspacePage() {
+export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
   const access = await authorizeOpportunityPage();
   if (!access.ok) return <WorkspaceAccessGate reason={access.reason} returnTo="/workspace" />;
+  if (access.principal.accessClass === "lof_self_service") {
+    const [record, query] = await Promise.all([
+      getSelfServiceOpportunity(access.workspaceId, access.principal.subject),
+      searchParams,
+    ]);
+    return <SelfServiceWorkspace record={record} error={query.error} notice={query.notice} />;
+  }
 
   const { opportunities: items, configured, synthetic } = await loadAllOpportunities();
   const mapped = items.filter((item) => item.latitude !== null && item.longitude !== null).length;

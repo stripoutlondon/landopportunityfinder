@@ -7,11 +7,13 @@ export const specialistRoles = ["specialist", "operator", "admin"] as const;
 export const operatorRoles = ["operator", "admin"] as const;
 
 export type AccessRole = (typeof specialistRoles)[number];
+export type AccessClass = "atlas_controlled" | "lof_self_service";
 
 export type OpportunityPrincipal = {
   subject: string;
   workspaceIds: string[];
   roles: AccessRole[];
+  accessClass: AccessClass;
 };
 
 export type AccessDecision =
@@ -125,19 +127,33 @@ export function verifyOpportunityAccessToken(
       !uuid(payload.session_id) ||
       !Number.isSafeInteger(payload.entitlement_version) ||
       Number(payload.entitlement_version) < 1 ||
-      !workspaceIds.includes(config.workspaceId) ||
+      !workspaceAllowed(config.workspaceId, workspaceIds, payload.access_class) ||
       !roles.some((role) => allowedRoles.includes(role))
     ) {
       return { ok: false, status: 404, reason: "forbidden" };
     }
     return {
       ok: true,
-      principal: { subject: payload.sub, workspaceIds, roles },
-      workspaceId: config.workspaceId,
+      principal: {
+        subject: payload.sub,
+        workspaceIds,
+        roles,
+        accessClass: payload.access_class === "lof_self_service"
+          ? "lof_self_service"
+          : "atlas_controlled",
+      },
+      workspaceId: workspaceIds[0],
     };
   } catch {
     return { ok: false, status: 401, reason: "invalid" };
   }
+}
+
+function workspaceAllowed(configured: string, workspaceIds: string[], accessClass: unknown) {
+  if (configured === "self-service") {
+    return accessClass === "lof_self_service" && workspaceIds.length === 1 && uuid(workspaceIds[0] ?? "");
+  }
+  return accessClass !== "lof_self_service" && workspaceIds.includes(configured);
 }
 
 function uuid(value: string) {

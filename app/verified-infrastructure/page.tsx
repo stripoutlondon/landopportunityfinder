@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function VerifiedInfrastructurePage() { return <main className="legal-page"><Link href="/">← Home</Link><h1>A Verified Infrastructure product</h1><p>Land Opportunity Finder is the standalone opportunity-discovery product. Approved opportunity information may be consumed through the bounded Atlas Opportunities module, but self-service registration does not grant Atlas access.</p></main>; }

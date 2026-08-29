@@ -19,6 +19,9 @@ export async function POST(request: Request) {
       { status: access.status },
     );
   }
+  if (access.principal.accessClass === "lof_self_service") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const score = scoreOpportunity(parsed.data);

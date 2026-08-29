@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function VerificationQueue() {
   const access = await authorizeOpportunityPage(operatorRoles);
-  if (!access.ok) notFound();
+  if (!access.ok || access.principal.accessClass === "lof_self_service") notFound();
   const { opportunities, tasks } = await loadVerificationQueueData();
   const taskMap = new Map<string, typeof tasks>();
   for (const task of tasks) {

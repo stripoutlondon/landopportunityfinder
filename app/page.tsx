@@ -100,6 +100,7 @@ export default async function Home({ searchParams }: HomeProps) {
             opportunities into one controlled workspace, helping authorised teams
             search, compare and prioritise where further investigation may be worthwhile.
           </p>
+          <p className="marketing-registration-note">Google sign-in creates one private personal evaluation workspace. Existing portfolios and Atlas remain separate.</p>
           <div className="marketing-actions">
             {hasWorkspaceAccess ? (
               <Link className="marketing-primary-button" href="/workspace">Open workspace</Link>
@@ -139,13 +140,13 @@ export default async function Home({ searchParams }: HomeProps) {
       </section>
 
       <footer className="marketing-footer">
-        <div><strong>Land Opportunity Finder</strong><span>A Verified Infrastructure product</span></div>
+        <div><strong>Land Opportunity Finder</strong><Link href="/verified-infrastructure">A Verified Infrastructure product</Link></div>
         <nav aria-label="Legal and contact">
-          <a href="#privacy" id="privacy">Privacy</a>
-          <a href="#terms" id="terms">Terms</a>
-          <a href="#contact" id="contact">Contact</a>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
-        <small>© 2026 Land Opportunity Finder. Professional access is subject to authorisation.</small>
+        <small>© 2026 Land Opportunity Finder. Self-service evaluation access is isolated and limited to one record.</small>
       </footer>
 
       <script

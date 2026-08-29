@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function InvestmentCommitteeReport({ params }: { params: Promise<{ id: string }> }) {
   const access = await authorizeOpportunityPage();
-  if (!access.ok) notFound();
+  if (!access.ok || access.principal.accessClass === "lof_self_service") notFound();
   const { id } = await params;
   const specialistCase = await loadSpecialistCase(id);
   if (!specialistCase) notFound();
