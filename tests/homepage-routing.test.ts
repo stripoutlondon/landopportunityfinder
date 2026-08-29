@@ -5,14 +5,22 @@ import test from "node:test";
 const root = new URL("..", import.meta.url);
 const source = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-test("the public homepage is marketing-only and starts the existing Google handoff", () => {
+test("the public homepage is marketing-only and starts Google sign-in through the LOF facade", () => {
   const page = source("app/page.tsx");
   const button = source("components/GoogleSignInButton.tsx");
   assert.match(page, /Find and review property opportunities with better evidence/);
   assert.match(button, /Sign in with Google/);
-  assert.match(button, /\/auth\/property-identity\/start/);
+  assert.match(button, /\/auth\/google/);
+  assert.doesNotMatch(button, /\/auth\/property-identity\/start/);
   assert.doesNotMatch(page, /OpportunityExplorer|getSupabaseAdmin|loadAllOpportunities/);
   assert.doesNotMatch(page, /proprietor_name|title_number|company_number|raw_evidence/);
+});
+
+test("the LOF Google facade sanitizes return paths and delegates to the hardened handoff", () => {
+  const facade = source("app/auth/google/route.ts");
+  assert.match(facade, /safeReturnTo/);
+  assert.match(facade, /\/auth\/property-identity\/start/);
+  assert.match(facade, /NextResponse\.redirect\(destination, 307\)/);
 });
 
 test("the workspace authorizes before loading any opportunity data", () => {

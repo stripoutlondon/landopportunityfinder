@@ -1,4 +1,5 @@
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import Link from "next/link";
 
 type AccessGateProps = {
   reason: "missing" | "invalid" | "forbidden" | "rate_limited" | "not_configured";
@@ -12,10 +13,10 @@ export default function WorkspaceAccessGate({ reason, returnTo }: AccessGateProp
   return (
     <main className="access-page">
       <section className="access-card" aria-labelledby="access-title">
-        <a className="marketing-wordmark" href="/">
+        <Link className="marketing-wordmark" href="/">
           <span className="marketing-mark" aria-hidden="true">LF</span>
           <span>Land Opportunity Finder</span>
-        </a>
+        </Link>
         <p className="marketing-kicker">Authorised workspace</p>
         <h1 id="access-title">
           {denied ? "This account does not have access." : unavailable ? "Workspace access is temporarily unavailable." : "Sign in to open the workspace."}
@@ -28,7 +29,7 @@ export default function WorkspaceAccessGate({ reason, returnTo }: AccessGateProp
               : "Opportunity records and evidence are kept behind the authorised professional workspace."}
         </p>
         {!denied && !unavailable && <GoogleSignInButton returnTo={returnTo} />}
-        <a className="marketing-text-link" href="/">Return to homepage</a>
+        <Link className="marketing-text-link" href="/">Return to homepage</Link>
       </section>
     </main>
   );

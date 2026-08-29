@@ -3,6 +3,7 @@ import "./sprint3.css";
 import "leaflet/dist/leaflet.css";
 
 import type { Metadata, Viewport } from "next";
+import { CATEGORY_DESCRIPTION } from "@/lib/public-site/content";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.landopportunityfinder.com"),
@@ -10,15 +11,14 @@ export const metadata: Metadata = {
     default: "Land Opportunity Finder",
     template: "%s | Land Opportunity Finder",
   },
-  description:
-    "Evidence-led property and land opportunity review for authorised professionals.",
+  description: CATEGORY_DESCRIPTION,
   applicationName: "Land Opportunity Finder",
   category: "Property research",
   openGraph: {
     type: "website",
     siteName: "Land Opportunity Finder",
     title: "Land Opportunity Finder",
-    description: "Evidence-led property and land opportunity review for authorised professionals.",
+    description: CATEGORY_DESCRIPTION,
     images: [{ url: "/images/lof-commercial-property-hero.webp", width: 1728, height: 948, alt: "Illustrative contemporary UK commercial property" }],
   },
 };

@@ -8,6 +8,21 @@ const privateHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      { source: "/audiences/developers", destination: "/audiences/property-developers", permanent: true },
+      { source: "/audiences/investors-funders", destination: "/audiences/property-investors-acquisition-teams", permanent: true },
+      { source: "/audiences/property-professionals", destination: "/audiences/land-development-agents", permanent: true },
+      { source: "/audiences/advisors-consultants", destination: "/audiences/commercial-property-advisers", permanent: true },
+      { source: "/audiences/councils-public-sector", destination: "/audiences/local-authorities-regeneration", permanent: true },
+      { source: "/audiences/landowners", destination: "/audiences/landowners-underused-property", permanent: true },
+      { source: "/audiences/lenders-insurers", destination: "/audiences/asset-managers-portfolio-owners", permanent: true },
+      { source: "/audiences/utilities-infrastructure", destination: "/audiences/multi-site-occupiers", permanent: true },
+      { source: "/audiences/housing-providers", destination: "/audiences/local-authorities-regeneration", permanent: true },
+      { source: "/use-cases/publish-controlled-profile", destination: "/use-cases/share-limited-opportunity-profile", permanent: true },
+      { source: "/use-cases/prioritise-due-diligence", destination: "/use-cases/compare-shortlist-possible-sites", permanent: true },
+    ];
+  },
   async headers() {
     const routes = [
       { source: "/workspace/:path*", headers: privateHeaders },

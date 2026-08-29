@@ -9,13 +9,14 @@ export default function PublicHeader({ hasWorkspaceAccess = false }: { hasWorksp
       </Link>
       <nav className="marketing-nav public-nav" aria-label="Primary navigation">
         <Link href="/how-it-works">How it works</Link>
-        <Link href="/audiences">Audiences</Link>
+        <Link href="/product">Product</Link>
+        <Link href="/audiences">Who it&apos;s for</Link>
         <Link href="/use-cases">Use cases</Link>
         <Link href="/methodology">Methodology</Link>
         {hasWorkspaceAccess ? (
           <Link className="marketing-nav-action" href="/workspace">Open workspace</Link>
         ) : (
-          <Link className="marketing-nav-action" href="/auth/property-identity/start?returnTo=%2Fworkspace">Sign in</Link>
+          <Link className="marketing-nav-action" href="/auth/google?returnTo=%2Fworkspace">Sign in</Link>
         )}
       </nav>
     </header>

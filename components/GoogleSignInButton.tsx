@@ -4,7 +4,7 @@ import { useState } from "react";
 
 export default function GoogleSignInButton({ returnTo }: { returnTo: string }) {
   const [pending, setPending] = useState(false);
-  const href = `/auth/property-identity/start?returnTo=${encodeURIComponent(returnTo)}`;
+  const href = `/auth/google?returnTo=${encodeURIComponent(returnTo)}`;
 
   return (
     <a

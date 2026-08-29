@@ -88,7 +88,7 @@ export default function OpportunityExplorer({ items }: { items: Opportunity[] })
       <Metric value={analystMetrics.hold} label="hold" />
     </div>
     <div className="panel filter-panel">
-      <div className="explorer-heading"><div><h2>Atlas analyst queue</h2><p className="tiny">Filter the developer's patch, then focus on planning status checks and evidence gaps.</p></div><strong>{filtered.length} matches</strong></div>
+      <div className="explorer-heading"><div><h2>Atlas analyst queue</h2><p className="tiny">Filter the developer&apos;s patch, then focus on planning status checks and evidence gaps.</p></div><strong>{filtered.length} matches</strong></div>
       <div className="filters sprint3-filters">
         <label>Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Site, town, postcode or planning ref" /></label>
         <label>Location<select value={location} onChange={(event) => setLocation(event.target.value)}><option value="all">All Hertsmere</option>{locations.map((name) => <option key={name}>{name}</option>)}</select></label>
