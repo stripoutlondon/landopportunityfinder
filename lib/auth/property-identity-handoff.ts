@@ -65,11 +65,12 @@ export function safeStateEqual(supplied: string, expected: string) {
 }
 
 export function safeReturnTo(value: string | null | undefined) {
-  if (!value) return "/";
+  if (!value) return "/workspace";
+  if (value === "/workspace" || value === "/sources") return value;
   if (value === "/verification") return value;
   return /^\/opportunities\/[A-Za-z0-9_-]+(?:\/report)?$/.test(value)
     ? value
-    : "/";
+    : "/workspace";
 }
 
 function safeProtocol(url: URL) {

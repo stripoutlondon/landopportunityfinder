@@ -31,7 +31,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
     : null;
 
   return <main className="shell">
-    <div className="case-nav"><Link className="tiny" href="/">← Back to opportunities</Link><div className="toolbar"><Link className="tiny" href="/verification">Verification queue</Link><Link className="button-link" href={`/opportunities/${item.id}/report`}>Investment Committee report</Link></div></div>
+    <div className="case-nav"><Link className="tiny" href="/workspace">← Back to opportunities</Link><div className="toolbar"><Link className="tiny" href="/verification">Verification queue</Link><Link className="button-link" href={`/opportunities/${item.id}/report`}>Investment Committee report</Link></div></div>
     <div className="panel investigation-header">
       <div><span className="score">{assessment.verificationScore}</span><div className="tiny">Verification score</div><span className={`decision-badge ${assessment.decision}`}>{assessment.decision}</span><span className="readiness-badge">{intelligence.evidenceReadiness}% evidence ready</span>{isDemo && <span className="badge">Demonstration</span>}</div>
       <div><h1>{item.name}</h1><p className="lead">{item.rationale}</p><p className="tiny">{item.address}{item.postcode ? ` · ${item.postcode}` : ""}</p></div>

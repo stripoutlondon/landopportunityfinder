@@ -1,44 +1,157 @@
+import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 
-import { publicOpportunityDiscovery } from "@/lib/contracts/public-discovery";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { authorizeOpportunityPage } from "@/lib/auth/page-access";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Land Opportunity Finder | Evidence-led property opportunity review",
+  description:
+    "Search, compare and review source-attributed property and land opportunities in a controlled workspace for authorised professionals.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Land Opportunity Finder",
+    description:
+      "Find and review property opportunities with better evidence in one controlled professional workspace.",
+    siteName: "Land Opportunity Finder",
+    images: [
+      {
+        url: "/images/lof-commercial-property-hero.webp",
+        width: 1728,
+        height: 948,
+        alt: "Contemporary commercial buildings in a landscaped UK urban setting",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Land Opportunity Finder",
+    description: "Evidence-led property opportunity review for authorised teams.",
+    images: ["/images/lof-commercial-property-hero.webp"],
+  },
+};
+
+type HomeProps = {
+  searchParams: Promise<{ access?: string }>;
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const [access, query] = await Promise.all([
+    authorizeOpportunityPage(),
+    searchParams,
+  ]);
+  const hasWorkspaceAccess = access.ok;
+  const signInUnavailable = query.access === "unavailable";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Land Opportunity Finder",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: "https://www.landopportunityfinder.com/",
+    description:
+      "A controlled workspace for authorised property professionals to search and review source-attributed property and land opportunities.",
+    isPartOf: {
+      "@type": "Organization",
+      name: "Verified Infrastructure",
+    },
+  };
+
   return (
-    <main className="shell">
-      <div className="topbar">
-        <div className="brand">Land Opportunity Finder</div>
-        <div className="toolbar">
-          <Link className="tiny" href="/sources">Public source registry</Link>
-          <span className="badge">{publicOpportunityDiscovery.territory}</span>
-        </div>
-      </div>
-      <section className="hero">
-        <div className="panel">
-          <h1>Find land and property opportunities others miss.</h1>
-          <p className="lead">
-            Evidence-led opportunity discovery for professional property and land
-            teams. Case files, rankings, ownership research and acquisition
-            workflows are available only inside an authorised workspace.
+    <main className="marketing-page">
+      <header className="marketing-header">
+        <Link className="marketing-wordmark" href="/" aria-label="Land Opportunity Finder home">
+          <span className="marketing-mark" aria-hidden="true">LF</span>
+          <span>Land Opportunity Finder</span>
+        </Link>
+        <nav className="marketing-nav" aria-label="Primary navigation">
+          <a href="#how-it-helps">How it helps</a>
+          <a href="#principles">Principles</a>
+          {hasWorkspaceAccess ? (
+            <Link className="marketing-nav-action" href="/workspace">Open workspace</Link>
+          ) : (
+            <Link className="marketing-nav-action" href="/auth/property-identity/start?returnTo=%2Fworkspace">
+              Sign in
+            </Link>
+          )}
+        </nav>
+      </header>
+
+      <section className="marketing-hero" aria-labelledby="homepage-title">
+        <Image
+          className="marketing-hero-image"
+          src="/images/lof-commercial-property-hero.webp"
+          alt="Contemporary commercial buildings in a landscaped UK urban setting; illustrative image only"
+          fill
+          priority
+          sizes="100vw"
+        />
+        <div className="marketing-hero-shade" aria-hidden="true" />
+        <div className="marketing-hero-content">
+          <p className="marketing-endorsement">A Verified Infrastructure product</p>
+          <h1 id="homepage-title">Find and review property opportunities with better evidence.</h1>
+          <p className="marketing-hero-copy">
+            Land Opportunity Finder brings source-attributed property and land
+            opportunities into one controlled workspace, helping authorised teams
+            search, compare and prioritise where further investigation may be worthwhile.
           </p>
+          <div className="marketing-actions">
+            {hasWorkspaceAccess ? (
+              <Link className="marketing-primary-button" href="/workspace">Open workspace</Link>
+            ) : (
+              <GoogleSignInButton returnTo="/workspace" />
+            )}
+            <a className="marketing-text-link" href="#how-it-helps">See how it helps</a>
+          </div>
+          {signInUnavailable && (
+            <p className="marketing-auth-message" role="alert">
+              Sign-in could not be completed. Please try again or contact your workspace administrator.
+            </p>
+          )}
         </div>
-        <div className="panel">
-          <span className="eyebrow">Public discovery contract</span>
-          <h2>Deliberately limited by design</h2>
-          <p>
-            Public material is limited to broad territory, planning classification,
-            source category and update context. No live case identifiers or
-            specialist evidence are published here.
-          </p>
-          <p className="tiny">Contract {publicOpportunityDiscovery.schemaVersion}</p>
+        <p className="marketing-image-note">Illustrative property image — no availability is implied.</p>
+      </section>
+
+      <section className="marketing-intro" id="how-it-helps" aria-labelledby="how-it-helps-title">
+        <div>
+          <p className="marketing-kicker">One controlled view</p>
+          <h2 id="how-it-helps-title">A clearer place to begin professional investigation.</h2>
+        </div>
+        <div className="marketing-benefits">
+          <article><span>01</span><h3>Search a controlled opportunity portfolio.</h3></article>
+          <article><span>02</span><h3>Review sources, evidence and uncertainty.</h3></article>
+          <article><span>03</span><h3>Prioritise records for professional investigation.</h3></article>
         </div>
       </section>
-      <section className="panel">
-        <h2>Professional workspace access</h2>
+
+      <section className="marketing-limitation" id="principles" aria-labelledby="principles-title">
+        <p className="marketing-kicker">Built for responsible review</p>
+        <h2 id="principles-title">Evidence supports decisions. It does not replace professional judgement.</h2>
         <p>
-          Signed-in workspace members can review opportunity intelligence within
-          their authorised tenant. Operator functions require a separate role.
+          Records and scores support investigation. They do not certify ownership,
+          planning status, availability, value or investment suitability.
         </p>
       </section>
+
+      <footer className="marketing-footer">
+        <div><strong>Land Opportunity Finder</strong><span>A Verified Infrastructure product</span></div>
+        <nav aria-label="Legal and contact">
+          <a href="#privacy" id="privacy">Privacy</a>
+          <a href="#terms" id="terms">Terms</a>
+          <a href="#contact" id="contact">Contact</a>
+        </nav>
+        <small>© 2026 Land Opportunity Finder. Professional access is subject to authorisation.</small>
+      </footer>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
     </main>
   );
 }

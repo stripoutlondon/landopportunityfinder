@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
+      { source: "/workspace/:path*", headers: privateHeaders },
+      { source: "/sources", headers: privateHeaders },
       { source: "/opportunities/:path*", headers: privateHeaders },
       { source: "/verification", headers: privateHeaders },
       { source: "/auth/:path*", headers: privateHeaders },

@@ -4,8 +4,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/sources"],
-      disallow: ["/opportunities/", "/verification", "/auth/", "/api/"],
+      allow: "/",
+      disallow: ["/workspace", "/sources", "/opportunities/", "/verification", "/auth/", "/api/"],
     },
+    sitemap: "https://www.landopportunityfinder.com/sitemap.xml",
   };
 }

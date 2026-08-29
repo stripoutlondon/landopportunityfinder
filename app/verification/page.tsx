@@ -37,7 +37,7 @@ export default async function VerificationQueue() {
   const highTasks = tasks.filter((task) => task.priority === "high").length;
 
   return <main className="shell">
-    <div className="topbar"><div><Link className="tiny" href="/">← Opportunity dashboard</Link><h1>Verified acquisition queue</h1></div><span className="badge">Sprint 10</span></div>
+    <div className="topbar"><div><Link className="tiny" href="/workspace">← Opportunity dashboard</Link><h1>Verified acquisition queue</h1></div><span className="badge">Sprint 10</span></div>
     <section className="hero queue-hero"><div className="panel"><h2>Turn intelligence into controlled acquisition action.</h2><p className="lead">Atlas ranks the sites worth verifying, identifies the lawful counterparty and prevents premature owner contact while title or authority gates remain unresolved.</p></div><div className="panel metrics"><div className="metric"><strong>{rows.length}</strong><span>active case files</span></div><div className="metric"><strong>{contactReady}</strong><span>contact ready</span></div><div className="metric"><strong>{blocking}</strong><span>blocked routes</span></div><div className="metric"><strong>{highTasks}</strong><span>high-priority checks</span></div></div></section>
     <section className="panel">
       <div className="topbar"><strong>Acquisition case files</strong><span className="tiny">Highest route-readiness first</span></div>
