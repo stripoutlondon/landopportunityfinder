@@ -43,6 +43,14 @@ test("crawler and cache controls cover all restricted surfaces", () => {
   assert.doesNotMatch(robots, /synthetic-security-case/);
 });
 
+test("the operational source registry API fails closed for anonymous and self-service access", () => {
+  const route = source("app/api/sources/route.ts");
+  assert.match(route, /authorizeOpportunityRequest\(request\)/);
+  assert.match(route, /access\.principal\.accessClass === "lof_self_service"/);
+  assert.match(route, /status: 404/);
+  assert.match(route, /private, no-store/);
+});
+
 test("property-match.v1 is an allowlisted projection", () => {
   const candidate: Opportunity = {
     id: "synthetic-security-case-001",
