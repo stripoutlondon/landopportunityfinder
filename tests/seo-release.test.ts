@@ -44,6 +44,9 @@ test("structured discovery explains limits without exposing operational records"
   assert.match(homepage, /"@type": "SoftwareApplication"/);
   assert.match(homepage, /"@type": "Organization"/);
   assert.match(profile, /"@type": "WebPage"/);
+  assert.match(profile, /slug !== DEMONSTRATION_SLUG/);
+  assert.match(profile, /isDemonstration \? <script type="application\/ld\+json"/);
+  assert.doesNotMatch(profile, /PUBLIC_PROFILE_INDEXING_ENABLED/);
   assert.match(llms, /does not certify or guarantee availability, ownership, title, planning outcome, viability, value, investment suitability or returns/);
   assert.match(llms, /Atlas is a separate restricted product/);
   assert.doesNotMatch(`${homepage}\n${profile}\n${llms}`, /proprietor_name|title_number|company_number|private_notes|raw_evidence|tenant_id/);
