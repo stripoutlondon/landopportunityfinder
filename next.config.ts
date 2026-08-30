@@ -8,6 +8,7 @@ const privateHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  skipTrailingSlashRedirect: true,
   async redirects() {
     return [
       {

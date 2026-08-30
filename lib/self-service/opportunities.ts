@@ -104,16 +104,29 @@ export async function withdrawSelfServiceOpportunity(input: {
   if (error) throw new Error("Public profile withdrawal failed");
 }
 
+const PUBLIC_PROFILE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isSafePublicProfileSlug(slug: string) {
+  return slug.length <= 80 && PUBLIC_PROFILE_SLUG.test(slug);
+}
+
 export const getPublishedSelfServiceProfile = cache(async (slug: string) => {
-  const client = requiredClient();
-  const { data, error } = await client
-    .from("self_service_opportunities")
-    .select("public_id,public_slug,public_headline,public_summary,public_locality,public_property_type,published_at,updated_at")
-    .eq("public_slug", slug)
-    .eq("publication_status", "published")
-    .maybeSingle();
-  if (error) throw new Error("Public profile query failed");
-  return data;
+  if (!isSafePublicProfileSlug(slug)) return null;
+  const client = getSupabaseAdmin();
+  if (!client) return null;
+
+  try {
+    const { data, error } = await client
+      .from("self_service_opportunities")
+      .select("public_id,public_slug,public_headline,public_summary,public_locality,public_property_type,published_at,updated_at")
+      .eq("public_slug", slug)
+      .eq("publication_status", "published")
+      .maybeSingle();
+    if (error) return null;
+    return data;
+  } catch {
+    return null;
+  }
 });
 
 function requiredClient() {

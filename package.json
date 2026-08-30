@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/**/*.test.ts",
+    "verify:responsive": "node scripts/verify-responsive.mjs",
     "hmlr:match-inspire": "tsx scripts/match-hmlr-inspire.ts"
   },
   "dependencies": {
