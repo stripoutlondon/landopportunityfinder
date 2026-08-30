@@ -1,4 +1,4 @@
-export const SITE_URL = "https://www.landopportunityfinder.com";
+export const SITE_URL = "https://landopportunityfinder.com";
 
 export const CATEGORY_DESCRIPTION = "Land Opportunity Finder is a property and land opportunity research platform that helps authorised users organise possible opportunities, review their sources, compare records and identify the next investigation required.";
 

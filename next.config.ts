@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.landopportunityfinder.com" }],
+        destination: "https://landopportunityfinder.com/:path*",
+        permanent: true,
+      },
       { source: "/audiences/developers", destination: "/audiences/property-developers", permanent: true },
       { source: "/audiences/investors-funders", destination: "/audiences/property-investors-acquisition-teams", permanent: true },
       { source: "/audiences/property-professionals", destination: "/audiences/land-development-agents", permanent: true },
@@ -28,6 +34,7 @@ const nextConfig: NextConfig = {
       { source: "/workspace/:path*", headers: privateHeaders },
       { source: "/sources", headers: privateHeaders },
       { source: "/opportunities/:path*", headers: privateHeaders },
+      { source: "/onboarding/:path*", headers: privateHeaders },
       { source: "/verification", headers: privateHeaders },
       { source: "/auth/:path*", headers: privateHeaders },
       { source: "/api/:path*", headers: privateHeaders },

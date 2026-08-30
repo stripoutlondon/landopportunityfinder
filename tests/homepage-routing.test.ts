@@ -40,14 +40,16 @@ test("private workspace routes are noindex and omitted from the public sitemap",
   assert.match(config, /\/workspace\/\:path\*/);
   assert.match(robots, /\/workspace/);
   assert.match(workspace, /index: false/);
-  assert.doesNotMatch(sitemap, /workspace|opportunities|verification|sources/);
-  assert.match(sitemap, /https:\/\/www\.landopportunityfinder\.com/);
+  assert.doesNotMatch(sitemap, /\$\{base\}\/(?:workspace|sources|opportunities|verification)/);
+  assert.match(sitemap, /SITE_URL/);
 });
 
 test("metadata uses the production canonical and never a Preview hostname", () => {
   const layout = source("app/layout.tsx");
   const page = source("app/page.tsx");
-  assert.match(layout, /https:\/\/www\.landopportunityfinder\.com/);
+  const content = source("lib/public-site/content.ts");
+  assert.match(content, /https:\/\/landopportunityfinder\.com/);
+  assert.doesNotMatch(content, /https:\/\/www\.landopportunityfinder\.com/);
   assert.match(page, /alternates: \{ canonical: "\/" \}/);
   assert.doesNotMatch(`${layout}\n${page}`, /vercel\.app/);
 });

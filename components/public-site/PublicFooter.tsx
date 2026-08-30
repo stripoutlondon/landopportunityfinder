@@ -13,6 +13,7 @@ export default function PublicFooter() {
         <Link href="/product">Opportunities</Link>
         <Link href="/how-it-works">How it works</Link>
         <Link href="/methodology">Methodology</Link>
+        <Link href="/research-sources">Sources</Link>
         <Link href="/faq">FAQ</Link>
       </nav>
       <nav aria-label="Who it is for">

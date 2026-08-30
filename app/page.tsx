@@ -7,7 +7,7 @@ import ProductPreview from "@/components/public-site/ProductPreview";
 import PublicFooter from "@/components/public-site/PublicFooter";
 import PublicHeader from "@/components/public-site/PublicHeader";
 import { authorizeOpportunityPage } from "@/lib/auth/page-access";
-import { audiences, CATEGORY_DESCRIPTION, useCases } from "@/lib/public-site/content";
+import { audiences, CATEGORY_DESCRIPTION, SITE_URL, useCases } from "@/lib/public-site/content";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,14 @@ const featuredUseCaseSlugs = new Set(["find-underused-commercial-property", "rev
 export default async function Home({ searchParams }: HomeProps) {
   const [access, query] = await Promise.all([authorizeOpportunityPage(), searchParams]);
   const hasWorkspaceAccess = access.ok;
-  const structuredData = { "@context": "https://schema.org", "@type": "WebApplication", name: "Land Opportunity Finder", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: "https://www.landopportunityfinder.com/", description: CATEGORY_DESCRIPTION, isPartOf: { "@type": "Organization", name: "Verified Infrastructure" } };
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: "Land Opportunity Finder", description: CATEGORY_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#operator` } },
+      { "@type": "SoftwareApplication", "@id": `${SITE_URL}/#product`, name: "Land Opportunity Finder", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: `${SITE_URL}/`, description: CATEGORY_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#operator` } },
+      { "@type": "Organization", "@id": `${SITE_URL}/#operator`, name: "Verified Infrastructure", url: `${SITE_URL}/verified-infrastructure` },
+    ],
+  };
   const featuredAudiences = audiences.filter(({ slug }) => featuredAudienceSlugs.has(slug));
   const featuredUseCases = useCases.filter(({ slug }) => featuredUseCaseSlugs.has(slug));
 

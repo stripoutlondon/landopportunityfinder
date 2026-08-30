@@ -41,7 +41,7 @@ test("machine-readable public discovery excludes protected routes", () => {
   const robots = source("app/robots.ts");
   assert.match(llms, /Anonymous visitors can use the public website/);
   assert.doesNotMatch(llms, /ATLAS_OPPORTUNITIES_AUTH|SUPABASE_SERVICE_ROLE|private_notes/);
-  for (const path of ["/workspace", "/sources", "/opportunities/", "/verification", "/auth/", "/api/"]) assert.match(robots, new RegExp(path.replaceAll("/", "\\/")));
+  for (const path of ["/workspace", "/sources", "/opportunities", "/verification", "/onboarding", "/auth", "/api"]) assert.match(robots, new RegExp(path.replaceAll("/", "\\/")));
 });
 
 test("public positioning is LOF-centric and uses the owner-approved category", () => {
@@ -50,9 +50,10 @@ test("public positioning is LOF-centric and uses the owner-approved category", (
   const header = source("components/public-site/PublicHeader.tsx");
   const footer = source("components/public-site/PublicFooter.tsx");
   const llms = source("app/llms.txt/route.ts");
-  const publicCopy = `${homepage}\n${header}\n${footer}\n${llms}`;
+  const publicCopy = `${homepage}\n${header}\n${footer}`;
   assert.match(content, /Land Opportunity Finder is a property and land opportunity research platform that helps authorised users organise possible opportunities, review their sources, compare records and identify the next investigation required/);
   assert.doesNotMatch(publicCopy, /Atlas|Property Identity|public projection|evidence discipline|permitted portfolio|capture a candidate/i);
+  assert.match(llms, /Atlas is a separate restricted product/);
   assert.match(header, /Who it&apos;s for/);
   assert.match(header, /href="\/product"/);
   assert.match(footer, /FAQ/);

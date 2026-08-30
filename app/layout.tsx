@@ -3,10 +3,10 @@ import "./sprint3.css";
 import "leaflet/dist/leaflet.css";
 
 import type { Metadata, Viewport } from "next";
-import { CATEGORY_DESCRIPTION } from "@/lib/public-site/content";
+import { CATEGORY_DESCRIPTION, SITE_URL } from "@/lib/public-site/content";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.landopportunityfinder.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Land Opportunity Finder",
     template: "%s | Land Opportunity Finder",
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
     title: "Land Opportunity Finder",
     description: CATEGORY_DESCRIPTION,
     images: [{ url: "/images/lof-commercial-property-hero.webp", width: 1728, height: 948, alt: "Illustrative contemporary UK commercial property" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Land Opportunity Finder",
+    description: CATEGORY_DESCRIPTION,
+    images: ["/images/lof-commercial-property-hero.webp"],
   },
 };
 

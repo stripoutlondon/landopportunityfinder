@@ -13,6 +13,7 @@ export default function PublicHeader({ hasWorkspaceAccess = false }: { hasWorksp
         <Link href="/audiences">Who it&apos;s for</Link>
         <Link href="/use-cases">Use cases</Link>
         <Link href="/methodology">Methodology</Link>
+        <Link href="/research-sources">Sources</Link>
         {hasWorkspaceAccess ? (
           <Link className="marketing-nav-action" href="/workspace">Open workspace</Link>
         ) : (
