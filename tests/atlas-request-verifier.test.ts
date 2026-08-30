@@ -37,6 +37,20 @@ test("accepts one correctly signed, audience-bound request", async () => {
   if (result.ok) assert.equal(result.scope.entitlementVersion, 7);
 });
 
+test("accepts an explicitly entitled viewer for the read-only feed", async () => {
+  const result = await verifyAtlasRequest(
+    signedRequest({ scope: { ...scope, role: "viewer" } }),
+    {
+      now,
+      secret,
+      claimNonce: async () => true,
+      audit: async () => undefined,
+    },
+  );
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.scope.role, "viewer");
+});
+
 test("fails closed for bad signature, expired time, wrong audience and replay", async () => {
   const options = { now, secret, claimNonce: async () => true, audit: async () => undefined };
   assert.equal((await verifyAtlasRequest(signedRequest({ signature: "invalid" }), options)).ok, false);

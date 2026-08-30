@@ -11,7 +11,7 @@ const scopeSchema = z.object({
   workspaceId: z.string().uuid(),
   entitlementId: z.string().uuid(),
   entitlementVersion: z.number().int().positive(),
-  role: z.enum(["specialist", "operator", "admin"]),
+  role: z.enum(["viewer", "specialist", "operator", "admin"]),
 });
 
 export type AtlasAdapterScope = z.infer<typeof scopeSchema>;

@@ -46,6 +46,10 @@ test("token exchange responses are bounded to five minutes and known roles", () 
   );
   assert.equal(
     tokenResponseSchema.safeParse({ ...base, role: "viewer" }).success,
+    true,
+  );
+  assert.equal(
+    tokenResponseSchema.safeParse({ ...base, role: "unknown" }).success,
     false,
   );
 });

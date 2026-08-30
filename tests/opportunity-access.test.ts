@@ -65,6 +65,21 @@ test("requires the independent operator role for the verification queue", () => 
   assert.equal(operator.ok, true);
 });
 
+test("keeps viewer tokens out of every specialist and operator surface", () => {
+  const viewer = token(privateKey, {
+    workspace_ids: ["workspace-authorized"],
+    roles: ["viewer"],
+  });
+  assert.deepEqual(
+    verifyOpportunityAccessToken(viewer, specialistRoles, config),
+    { ok: false, status: 404, reason: "forbidden" },
+  );
+  assert.deepEqual(
+    verifyOpportunityAccessToken(viewer, operatorRoles, config),
+    { ok: false, status: 404, reason: "forbidden" },
+  );
+});
+
 test("rejects expired and tampered tokens", () => {
   const expired = token(privateKey, {
     workspace_ids: ["workspace-authorized"],

@@ -12,7 +12,7 @@ export const tokenResponseSchema = z.object({
   token_type: z.literal("Bearer"),
   expires_in: z.number().int().positive().max(300),
   workspace_id: z.string().min(1).max(200),
-  role: z.enum(["specialist", "operator", "admin"]),
+  role: z.enum(["viewer", "specialist", "operator", "admin"]),
 });
 
 export function readHandoffConfig() {
