@@ -20,17 +20,15 @@ test("handoff material uses S256-compatible, unpredictable values", () => {
 });
 
 test("handoff return paths cannot leave protected LOF routes", () => {
-  assert.equal(safeReturnTo("/workspace"), "/workspace");
-  assert.equal(safeReturnTo("/sources"), "/sources");
   assert.equal(safeReturnTo("/verification"), "/verification");
   assert.equal(safeReturnTo("/opportunities/case-1"), "/opportunities/case-1");
   assert.equal(
     safeReturnTo("/opportunities/case-1/report"),
     "/opportunities/case-1/report",
   );
-  assert.equal(safeReturnTo("https://attacker.invalid"), "/workspace");
-  assert.equal(safeReturnTo("//attacker.invalid"), "/workspace");
-  assert.equal(safeReturnTo("/api/opportunities/score"), "/workspace");
+  assert.equal(safeReturnTo("https://attacker.invalid"), "/");
+  assert.equal(safeReturnTo("//attacker.invalid"), "/");
+  assert.equal(safeReturnTo("/api/opportunities/score"), "/");
 });
 
 test("token exchange responses are bounded to five minutes and known roles", () => {
@@ -48,6 +46,10 @@ test("token exchange responses are bounded to five minutes and known roles", () 
   );
   assert.equal(
     tokenResponseSchema.safeParse({ ...base, role: "viewer" }).success,
+    true,
+  );
+  assert.equal(
+    tokenResponseSchema.safeParse({ ...base, role: "unknown" }).success,
     false,
   );
 });

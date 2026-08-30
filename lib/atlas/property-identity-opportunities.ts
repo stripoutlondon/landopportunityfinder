@@ -44,6 +44,21 @@ export type PropertyIdentityOpportunityProjection = {
   createdAt: string;
   sourceRevision: string;
   sourceUpdatedAt: string;
+  evidence: Array<{
+    label: string;
+    source: string;
+    status: "verified" | "reported" | "missing";
+    observedAt?: string;
+  }>;
+  confidence: "high" | "medium" | "low";
+  evidenceGaps: string[];
+  scoreBreakdown: {
+    developmentPotential: number;
+    deliverability: number;
+    acquisitionClarity: number;
+    evidenceQuality: number;
+  };
+  synthetic?: boolean;
 };
 
 const excludedStatuses = new Set([
@@ -140,5 +155,38 @@ function projectOpportunity(
     createdAt: opportunity.created_at,
     sourceRevision: `opportunity:${opportunity.id}:${opportunity.created_at}`,
     sourceUpdatedAt: opportunity.created_at,
+    evidence: [
+      {
+        label: "Planning position",
+        source: "Planning evidence recorded by LOF",
+        status: intelligence.verification.planning.verified ? "verified" : planningGroupStatus(intelligence.planningPosition),
+        ...(intelligence.verification.planning.checkedAt ? { observedAt: intelligence.verification.planning.checkedAt } : {}),
+      },
+      {
+        label: "Parcel and title screen",
+        source: "HM Land Registry-derived evidence where licensed and recorded",
+        status: intelligence.verification.title.verified ? "verified" : intelligence.inspire.checked ? "reported" : "missing",
+        ...(intelligence.verification.title.checkedAt ? { observedAt: intelligence.verification.title.checkedAt } : {}),
+      },
+      {
+        label: "Constraints and access",
+        source: "LOF constraints and access register",
+        status: intelligence.constraintsChecked && intelligence.verification.access.verified ? "verified" : intelligence.constraintsChecked ? "reported" : "missing",
+        ...(intelligence.constraintCheckedAt ? { observedAt: intelligence.constraintCheckedAt } : {}),
+      },
+    ],
+    confidence: verification.verificationScore >= 80 ? "high" : verification.verificationScore >= 60 ? "medium" : "low",
+    evidenceGaps: verification.unknowns,
+    scoreBreakdown: {
+      developmentPotential: verification.commercialPotential,
+      deliverability: verification.deliverability,
+      acquisitionClarity: verification.acquisitionClarity,
+      evidenceQuality: verification.evidenceQuality,
+    },
+    synthetic: opportunity.source_type === "synthetic_preview" || opportunity.source_type === "demo",
   };
+}
+
+function planningGroupStatus(position: string): "reported" | "missing" {
+  return position === "Not supplied" ? "missing" : "reported";
 }

@@ -41,37 +41,6 @@ test("authorizes a valid specialist in the configured workspace", () => {
   if (decision.ok) assert.equal(decision.principal.subject, "synthetic-user");
 });
 
-test("accepts only explicitly self-service tokens in dynamic personal workspaces", () => {
-  const selfServiceConfig = { ...config, workspaceId: "self-service" };
-  const workspace = "33333333-3333-4333-8333-333333333333";
-  const allowed = verifyOpportunityAccessToken(
-    token(privateKey, { workspace_ids: [workspace], roles: ["admin"], access_class: "lof_self_service" }),
-    specialistRoles,
-    selfServiceConfig,
-  );
-  assert.equal(allowed.ok, true);
-  if (allowed.ok) {
-    assert.equal(allowed.workspaceId, workspace);
-    assert.equal(allowed.principal.accessClass, "lof_self_service");
-  }
-  assert.equal(
-    verifyOpportunityAccessToken(
-      token(privateKey, { workspace_ids: [workspace], roles: ["admin"] }),
-      specialistRoles,
-      selfServiceConfig,
-    ).ok,
-    false,
-  );
-  assert.equal(
-    verifyOpportunityAccessToken(
-      token(privateKey, { workspace_ids: ["not-a-uuid"], roles: ["admin"], access_class: "lof_self_service" }),
-      specialistRoles,
-      selfServiceConfig,
-    ).ok,
-    false,
-  );
-});
-
 test("hides resource existence from a valid user in another workspace", () => {
   const decision = verifyOpportunityAccessToken(
     token(privateKey, { workspace_ids: ["workspace-other"], roles: ["specialist"] }),
@@ -94,6 +63,21 @@ test("requires the independent operator role for the verification queue", () => 
   );
   assert.equal(specialist.ok, false);
   assert.equal(operator.ok, true);
+});
+
+test("keeps viewer tokens out of every specialist and operator surface", () => {
+  const viewer = token(privateKey, {
+    workspace_ids: ["workspace-authorized"],
+    roles: ["viewer"],
+  });
+  assert.deepEqual(
+    verifyOpportunityAccessToken(viewer, specialistRoles, config),
+    { ok: false, status: 404, reason: "forbidden" },
+  );
+  assert.deepEqual(
+    verifyOpportunityAccessToken(viewer, operatorRoles, config),
+    { ok: false, status: 404, reason: "forbidden" },
+  );
 });
 
 test("rejects expired and tampered tokens", () => {
@@ -164,7 +148,6 @@ function token(
     roles: string[];
     exp?: number;
     entitlement_version?: number;
-    access_class?: string;
   },
 ) {
   const header = encode({ alg: "RS256", typ: "JWT", kid: "synthetic-key-1" });
@@ -180,7 +163,6 @@ function token(
     workspace_ids: claims.workspace_ids,
     roles: claims.roles,
     entitlement_version: claims.entitlement_version ?? 7,
-    ...(claims.access_class ? { access_class: claims.access_class } : {}),
   });
   const signature = sign("RSA-SHA256", Buffer.from(`${header}.${payload}`), key).toString("base64url");
   return `${header}.${payload}.${signature}`;

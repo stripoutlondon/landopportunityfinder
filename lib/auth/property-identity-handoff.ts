@@ -12,7 +12,7 @@ export const tokenResponseSchema = z.object({
   token_type: z.literal("Bearer"),
   expires_in: z.number().int().positive().max(300),
   workspace_id: z.string().min(1).max(200),
-  role: z.enum(["specialist", "operator", "admin"]),
+  role: z.enum(["viewer", "specialist", "operator", "admin"]),
 });
 
 export function readHandoffConfig() {
@@ -65,12 +65,11 @@ export function safeStateEqual(supplied: string, expected: string) {
 }
 
 export function safeReturnTo(value: string | null | undefined) {
-  if (!value) return "/workspace";
-  if (value === "/workspace" || value === "/sources") return value;
+  if (!value) return "/";
   if (value === "/verification") return value;
   return /^\/opportunities\/[A-Za-z0-9_-]+(?:\/report)?$/.test(value)
     ? value
-    : "/workspace";
+    : "/";
 }
 
 function safeProtocol(url: URL) {
