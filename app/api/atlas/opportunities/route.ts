@@ -5,7 +5,7 @@ import {
   buildPropertyIdentityOpportunityFeed,
   type PropertyIdentityOpportunityFilters,
 } from "@/lib/atlas/property-identity-opportunities";
-import { loadAllOpportunities } from "@/lib/atlas/specialist-data";
+import { loadTenantScopedAtlasOpportunities } from "@/lib/atlas/tenant-opportunity-data";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     limit: numberFilter(url.searchParams.get("limit")),
   };
   try {
-    const loaded = await loadAllOpportunities();
+    const loaded = await loadTenantScopedAtlasOpportunities(verification.scope);
     if (!loaded.configured) throw new Error("not_configured");
     const opportunities = buildPropertyIdentityOpportunityFeed(loaded.opportunities, filters);
     return NextResponse.json({

@@ -53,9 +53,12 @@ test("accepts an explicitly entitled viewer for the read-only feed", async () =>
 
 test("fails closed for bad signature, expired time, wrong audience and replay", async () => {
   const options = { now, secret, claimNonce: async () => true, audit: async () => undefined };
+  assert.equal((await verifyAtlasRequest(new Request("https://lof.example/api/atlas/opportunities"), options)).ok, false);
   assert.equal((await verifyAtlasRequest(signedRequest({ signature: "invalid" }), options)).ok, false);
   assert.equal((await verifyAtlasRequest(signedRequest({ timestamp: String(now / 1000 - 61) }), options)).ok, false);
   assert.equal((await verifyAtlasRequest(signedRequest({ scope: { ...scope, audience: "wrong" } }), options)).ok, false);
+  const { role: _role, ...missingRole } = scope;
+  assert.equal((await verifyAtlasRequest(signedRequest({ scope: missingRole }), options)).ok, false);
   assert.equal((await verifyAtlasRequest(signedRequest(), { ...options, claimNonce: async () => false })).ok, false);
 });
 
