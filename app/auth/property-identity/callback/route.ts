@@ -2,6 +2,10 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import {
+  AUTHENTICATION_MAINTENANCE,
+  authenticationMaintenanceResponse,
+} from "@/lib/auth/authentication-maintenance";
 import { OPPORTUNITY_ACCESS_COOKIE } from "@/lib/auth/opportunity-access";
 import {
   handoffCookies,
@@ -25,6 +29,8 @@ const callbackSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  if (AUTHENTICATION_MAINTENANCE) return authenticationMaintenanceResponse();
+
   const correlationId = requestCorrelationId(request.headers);
   const cookieStore = await cookies();
   const returnTo = safeReturnTo(cookieStore.get(handoffCookies.returnTo)?.value);

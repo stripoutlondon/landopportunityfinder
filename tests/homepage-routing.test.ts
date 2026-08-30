@@ -5,10 +5,13 @@ import test from "node:test";
 const root = new URL("..", import.meta.url);
 const source = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-test("the public homepage is marketing-only and starts Google sign-in through the LOF facade", () => {
+test("the public homepage is marketing-only and exposes no authentication control during maintenance", () => {
   const page = source("app/page.tsx");
   const button = source("components/GoogleSignInButton.tsx");
   assert.match(page, /Find and review property opportunities with better evidence/);
+  assert.match(page, /AUTHENTICATION_MAINTENANCE_MESSAGE/);
+  assert.doesNotMatch(page, /GoogleSignInButton|Open workspace|\/auth\/google/);
+  // The reviewed control remains available behind the explicit maintenance gate.
   assert.match(button, /Sign in with Google/);
   assert.match(button, /\/auth\/google/);
   assert.doesNotMatch(button, /\/auth\/property-identity\/start/);
@@ -16,8 +19,10 @@ test("the public homepage is marketing-only and starts Google sign-in through th
   assert.doesNotMatch(page, /proprietor_name|title_number|company_number|raw_evidence/);
 });
 
-test("the LOF Google facade sanitizes return paths and delegates to the hardened handoff", () => {
+test("the LOF Google facade fails closed before its retained hardened handoff", () => {
   const facade = source("app/auth/google/route.ts");
+  assert.ok(facade.indexOf("AUTHENTICATION_MAINTENANCE") < facade.indexOf("safeReturnTo(incoming"));
+  assert.match(facade, /authenticationMaintenanceResponse/);
   assert.match(facade, /safeReturnTo/);
   assert.match(facade, /\/auth\/property-identity\/start/);
   assert.match(facade, /NextResponse\.redirect\(destination, 307\)/);
@@ -25,9 +30,11 @@ test("the LOF Google facade sanitizes return paths and delegates to the hardened
 
 test("the workspace authorizes before loading any opportunity data", () => {
   const workspace = source("app/workspace/page.tsx");
+  const maintenance = workspace.indexOf("AUTHENTICATION_MAINTENANCE");
   const authorization = workspace.indexOf("const access = await authorizeOpportunityPage");
   const dataLoad = workspace.indexOf("await loadAllOpportunities");
-  assert.ok(authorization >= 0 && dataLoad > authorization);
+  assert.ok(maintenance >= 0 && authorization > maintenance && dataLoad > authorization);
+  assert.match(workspace, /reason="maintenance"/);
   assert.match(workspace, /WorkspaceAccessGate/);
   assert.match(workspace, /action="\/auth\/property-identity\/logout"/);
 });

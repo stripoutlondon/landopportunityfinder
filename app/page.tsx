@@ -2,11 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import GoogleSignInButton from "@/components/GoogleSignInButton";
 import ProductPreview from "@/components/public-site/ProductPreview";
 import PublicFooter from "@/components/public-site/PublicFooter";
 import PublicHeader from "@/components/public-site/PublicHeader";
-import { authorizeOpportunityPage } from "@/lib/auth/page-access";
+import { AUTHENTICATION_MAINTENANCE_MESSAGE } from "@/lib/auth/authentication-maintenance";
 import { audiences, CATEGORY_DESCRIPTION, SITE_URL, useCases } from "@/lib/public-site/content";
 
 export const dynamic = "force-dynamic";
@@ -19,13 +18,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Land Opportunity Finder", description: CATEGORY_DESCRIPTION, images: ["/images/lof-commercial-property-hero.webp"] },
 };
 
-type HomeProps = { searchParams: Promise<{ access?: string }> };
 const featuredAudienceSlugs = new Set(["property-developers", "property-investors-acquisition-teams", "land-development-agents", "asset-managers-portfolio-owners"]);
 const featuredUseCaseSlugs = new Set(["find-underused-commercial-property", "review-opportunity-evidence", "compare-shortlist-possible-sites", "prepare-specialist-handover"]);
 
-export default async function Home({ searchParams }: HomeProps) {
-  const [access, query] = await Promise.all([authorizeOpportunityPage(), searchParams]);
-  const hasWorkspaceAccess = access.ok;
+export default function Home() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -39,7 +35,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <main className="marketing-page">
-      <PublicHeader hasWorkspaceAccess={hasWorkspaceAccess} />
+      <PublicHeader />
       <section className="marketing-hero" aria-labelledby="homepage-title">
         <Image className="marketing-hero-image" src="/images/lof-commercial-property-hero.webp" alt="Contemporary commercial buildings in a landscaped UK urban setting; illustrative image only" fill priority sizes="100vw" />
         <div className="marketing-hero-shade" aria-hidden="true" />
@@ -47,9 +43,8 @@ export default async function Home({ searchParams }: HomeProps) {
           <p className="marketing-endorsement">A Verified Infrastructure product</p>
           <h1 id="homepage-title">Find and review property opportunities with better evidence.</h1>
           <p className="marketing-hero-copy">Bring property and land opportunities into one private workspace. Review the available evidence, compare possible sites and decide which opportunities deserve further investigation.</p>
-          <p className="marketing-registration-note">Start with one private opportunity record. No payment or subscription is created.</p>
-          <div className="marketing-actions">{hasWorkspaceAccess ? <Link className="marketing-primary-button" href="/workspace">Open workspace</Link> : <GoogleSignInButton returnTo="/workspace" />}<a className="marketing-text-link" href="#product-preview">See the product</a></div>
-          {query.access === "unavailable" ? <p className="marketing-auth-message" role="alert">Sign-in could not be completed. Please try again or contact us.</p> : null}
+          <p className="marketing-registration-note">{AUTHENTICATION_MAINTENANCE_MESSAGE}</p>
+          <div className="marketing-actions"><a className="marketing-text-link" href="#product-preview">See the product</a></div>
         </div>
         <p className="marketing-image-note">Illustrative property image — no availability is implied.</p>
       </section>
@@ -94,7 +89,7 @@ export default async function Home({ searchParams }: HomeProps) {
 
       <section className="home-methodology" aria-labelledby="method-title"><p className="marketing-kicker">Methodology</p><h2 id="method-title">Sources are attributed. Uncertainty stays visible. Your team decides what happens next.</h2><p>Public and third-party information can be incomplete, delayed, conflicting or wrong. LOF helps reviewers see that context and define the next check.</p><Link className="public-text-link" href="/methodology">Review the methodology →</Link></section>
 
-      <section className="home-offer" aria-labelledby="offer-title"><div><p className="marketing-kicker">Start with one opportunity</p><h2 id="offer-title">Try the private workspace with a real research question.</h2><p>Sign in with Google to create one private workspace and review one opportunity record. No card, automatic subscription or renewal. Nothing is public unless you choose to share selected fields.</p>{hasWorkspaceAccess ? <Link className="public-button" href="/workspace">Open workspace</Link> : <GoogleSignInButton returnTo="/workspace" />}</div><aside><strong>Need more?</strong><p>Talk to us about a team workspace, a pilot or a larger opportunity portfolio.</p><Link className="public-text-link" href="/contact">Contact us →</Link></aside></section>
+      <section className="home-offer" aria-labelledby="offer-title"><div><p className="marketing-kicker">Private workspace</p><h2 id="offer-title">A focused place for a real research question.</h2><p>{AUTHENTICATION_MAINTENANCE_MESSAGE}</p></div><aside><strong>Need more?</strong><p>Talk to us about a team workspace, a pilot or a larger opportunity portfolio.</p><Link className="public-text-link" href="/contact">Contact us →</Link></aside></section>
 
       <section className="home-faq" aria-labelledby="faq-title"><div><p className="marketing-kicker">Frequently asked questions</p><h2 id="faq-title">A practical place to start.</h2></div><div><details><summary>Is my first opportunity private?</summary><p>Yes. New records start private and sharing requires a deliberate separate action.</p></details><details><summary>Does LOF say a property is available?</summary><p>No. LOF organises research signals; availability and authority to transact require confirmation.</p></details><details><summary>What happens after one record?</summary><p>Your first record remains available. Contact us to discuss a team workspace, pilot or larger portfolio.</p></details><Link className="public-text-link" href="/faq">Read all frequently asked questions →</Link></div></section>
 

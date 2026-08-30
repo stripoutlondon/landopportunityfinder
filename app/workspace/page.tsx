@@ -6,6 +6,7 @@ import WorkspaceAccessGate from "@/components/WorkspaceAccessGate";
 import SelfServiceWorkspace from "@/components/SelfServiceWorkspace";
 import { assessOpportunityVerification } from "@/lib/atlas/verification";
 import { loadAllOpportunities } from "@/lib/atlas/specialist-data";
+import { AUTHENTICATION_MAINTENANCE } from "@/lib/auth/authentication-maintenance";
 import { authorizeOpportunityPage } from "@/lib/auth/page-access";
 import { getSelfServiceOpportunity } from "@/lib/self-service/opportunities";
 
@@ -16,6 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+  if (AUTHENTICATION_MAINTENANCE) {
+    return <WorkspaceAccessGate reason="maintenance" returnTo="/workspace" />;
+  }
+
   const access = await authorizeOpportunityPage();
   if (!access.ok) return <WorkspaceAccessGate reason={access.reason} returnTo="/workspace" />;
   if (access.principal.accessClass === "lof_self_service") {

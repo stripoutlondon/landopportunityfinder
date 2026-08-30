@@ -14,8 +14,8 @@ export function GET() {
     `- [Product](${SITE_URL}/product)`, `- [How it works](${SITE_URL}/how-it-works)`, `- [Who it is for](${SITE_URL}/audiences)`, `- [Use cases](${SITE_URL}/use-cases)`, `- [Methodology](${SITE_URL}/methodology)`, `- [Research sources](${SITE_URL}/research-sources)`, `- [FAQ](${SITE_URL}/faq)`, `- [Crawler policy](${SITE_URL}/crawler-policy)`, "",
     "## Audience pages", ...audiences.map((audience) => `- [${audience.name}](${SITE_URL}/audiences/${audience.slug})`), "",
     "## Use-case pages", ...useCases.map((useCase) => `- [${useCase.title}](${SITE_URL}/use-cases/${useCase.slug})`), "",
-    "## Product relationship", "Land Opportunity Finder is developed and operated as a Verified Infrastructure product. Atlas is a separate restricted product; LOF registration does not grant Atlas access and this guide does not describe Atlas internals.", "",
-    "## Access", "Anonymous visitors can use the public website, the synthetic demonstration and profiles deliberately approved for sharing. Workspace, operational opportunity, source-registry, authentication and API routes require authorisation and are excluded from crawling.",
+    "## Product relationship", "Land Opportunity Finder is developed and operated as a Verified Infrastructure product. Atlas is a separate restricted product; any future LOF registration will not grant Atlas access and this guide does not describe Atlas internals.", "",
+    "## Access", "Anonymous visitors can use the public website, the synthetic demonstration and profiles deliberately approved for sharing. Private workspace access is temporarily unavailable while authentication maintenance is completed. Workspace, operational opportunity, source-registry, authentication and API routes are excluded from crawling and fail closed.",
   ];
   return new Response(lines.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

@@ -6,6 +6,7 @@ import Breadcrumbs from "@/components/public-site/Breadcrumbs";
 import PublicFooter from "@/components/public-site/PublicFooter";
 import PublicHeader from "@/components/public-site/PublicHeader";
 import SyntheticExample from "@/components/public-site/SyntheticExample";
+import { AUTHENTICATION_MAINTENANCE_MESSAGE } from "@/lib/auth/authentication-maintenance";
 
 export default function AudiencePage({ audience }: { audience: Audience }) {
   return (
@@ -18,7 +19,8 @@ export default function AudiencePage({ audience }: { audience: Audience }) {
             <p className="marketing-kicker">Land Opportunity Finder for</p>
             <h1>{audience.name}</h1>
             <p>{audience.summary}</p>
-            <div className="detail-actions"><Link className="public-button" href="/auth/google?returnTo=%2Fworkspace">Start with one private opportunity</Link><Link className="public-text-link" href="/use-cases">Explore use cases</Link></div>
+            <p className="marketing-auth-message">{AUTHENTICATION_MAINTENANCE_MESSAGE}</p>
+            <div className="detail-actions"><Link className="public-text-link" href="/use-cases">Explore use cases</Link></div>
           </div>
           <figure className="detail-hero-media">
             <Image src={audience.image} alt={audience.imageAlt} fill priority sizes="(max-width: 900px) 100vw, 50vw" />

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
 import {
+  AUTHENTICATION_MAINTENANCE,
+  authenticationMaintenanceResponse,
+} from "@/lib/auth/authentication-maintenance";
+import {
   createHandoffMaterial,
   handoffCookies,
   readHandoffConfig,
@@ -16,6 +20,8 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
+  if (AUTHENTICATION_MAINTENANCE) return authenticationMaintenanceResponse();
+
   const correlationId = requestCorrelationId(request.headers);
   if (!checkRequestLimit(request.headers, "handoff-start", { limit: 20, windowMs: 600_000 })) {
     logSecurity({
